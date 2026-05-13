@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaserCraft — Atelier Bois & Laser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #222222;
+      --accent: #ff4d00;
+      --accent2: #ff8c00;
+      --text: #f0ece4;
+      --muted: #666;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* NOISE & CURSOR */
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.5;
+    }
+
+    .cursor-dot {
+      position: fixed; width: 8px; height: 8px; background: var(--accent);
+      border-radius: 50%; pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%); box-shadow: 0 0 12px var(--accent);
+    }
+    .cursor-ring {
+      position: fixed; width: 36px; height: 36px; border: 1px solid var(--accent);
+      border-radius: 50%; pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%); opacity: 0.4; transition: width 0.2s, height 0.2s;
+    }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 3rem; background: rgba(10,10,10,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.1em; color: var(--text); }
+    .logo span { color: var(--accent); }
+
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: 0.8rem;
+      font-family: 'Space Mono', monospace; text-transform: uppercase;
+      margin-left: 2rem; transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 3rem 4rem; position: relative;
+    }
+
+    .hero-tag {
+      font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.3em;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+
+    h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3.5rem, 8vw, 8rem); line-height: 0.95; }
+    h1 .hollow { color: transparent; -webkit-text-stroke: 1px var(--accent); }
+
+    .hero-sub {
+      margin-top: 2rem; font-size: 1rem; color: var(--muted); max-width: 500px;
+      line-height: 1.6; font-family: 'Space Mono', monospace;
+    }
+
+    /* SERVICES / CARDS */
+    section { padding: 6rem 3rem; }
+    h2 { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; margin-bottom: 2rem; }
+
+    .card {
+      background: var(--surface); padding: 2rem; border: 1px solid var(--border);
+      position: relative; transition: border-color 0.3s;
+    }
+    .card:hover { border-color: var(--accent); }
+    
+    .material-badge {
+      display: inline-block; padding: 0.2rem 0.6rem; border: 1px solid var(--accent);
+      color: var(--accent); font-family: 'Space Mono', monospace; font-size: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    /* FORM */
+    .form-container { max-width: 600px; margin: 0 auto; }
+    .input-group { margin-bottom: 1.5rem; }
+    label { 
+      display: block; font-family: 'Space Mono', monospace; font-size: 0.7rem; 
+      color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase;
+    }
+    input, textarea {
+      width: 100%; background: #000; border: 1px solid var(--border);
+      padding: 1rem; color: #fff; font-family: 'Space Mono', monospace; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%; padding: 1.2rem; background: var(--accent); color: #000;
+      font-family: 'Space Mono', monospace; font-weight: bold; border: none;
+      cursor: pointer; text-transform: uppercase; clip-path: polygon(0 0, 95% 0, 100% 20%, 100% 100%, 5% 100%, 0 80%);
+    }
+
+    footer { padding: 3rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+    @media (max-width: 640px) {
+      header { padding: 1rem; }
+      nav { display: none; }
+      .hero, section { padding: 6rem 1.5rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <header>
+    <div class="logo">LASER<span>CRAFT</span></div>
+    <nav>
+      <a href="#projet">Lancer un projet</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">// Travail Artisanal</div>
+    <h1>LA DÉCOUPE <br><span class="hollow">SUR MESURE</span></h1>
+    <p class="hero-sub">
+      Atelier de création personnel. Je réalise vos idées en découpe ou gravure laser. 
+      Ici, pas de série industrielle, juste du sur-mesure fait avec passion.
+    </p>
+    <div style="margin-top: 3rem;">
+        <span class="material-badge">UNIQUE MATÉRIAU : BOIS 3MM</span>
+    </div>
+  </section>
+
+  <section id="atelier" style="background: var(--surface);">
+    <h2>L'Atelier</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+        <div class="card">
+            <h3>Gravure</h3>
+            <p style="color: var(--muted); font-family: 'Space Mono'; margin-top: 1rem;">
+                Pour personnaliser vos objets, logos ou illustrations. Le laser brûle la surface du bois pour un rendu éternel.
+            </p>
+        </div>
+        <div class="card">
+            <h3>Découpe</h3>
+            <p style="color: var(--muted); font-family: 'Space Mono'; margin-top: 1rem;">
+                Précision chirurgicale pour vos formes complexes, enseignes ou pièces de maquettes. Uniquement sur bois 3mm.
+            </p>
+        </div>
+    </div>
+  </section>
+
+  <section id="projet">
+    <div class="form-container">
+      <div class="hero-tag" style="text-align: center;">Prêt à créer ?</div>
+      <h2 style="text-align: center;">Parle-moi de ton idée</h2>
+      
+      <div id="contactForm">
+        <div class="input-group">
+          <label>Ton Nom / Prénom</label>
+          <input type="text" id="nom" placeholder="Ex: Alex">
+        </div>
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="email" placeholder="alex@mail.com">
+        </div>
+        <div class="input-group">
+          <label>Ton Projet</label>
+          <textarea id="description" rows="5" placeholder="Décris ce que tu veux faire (dimensions, texte à graver, etc...)"></textarea>
+        </div>
+        <button class="btn" onclick="sendToDiscord()">⚡ Envoyer l'idée</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>LASERCRAFT — 2025 — Atelier Personnel</p>
+    <p style="margin-top: 0.5rem; opacity: 0.5;">Fait à la main, brûlé au laser.</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 50);
+    });
+
+    // Discord Webhook
+    async function sendToDiscord() {
+      const webhookURL = 'https://discord.com/api/webhooks/1501265935170797758/a9pOtRaYEjBN-9O_nmOW6OkLZqIkpqQKp7sJyBpAxV3ITtGzg6Q7rYxS_WUK8Am0x8JB';
+      
+      const nom = document.getElementById('nom').value;
+      const email = document.getElementById('email').value;
+      const desc = document.getElementById('description').value;
+
+      if(!nom || !email || !desc) {
+        alert('Remplis tout si tu veux que je te réponde !');
+        return;
+      }
+
+      const payload = {
+        embeds: [{
+          title: "🚀 Nouveau Projet Proposé",
+          color: 0xff4d00,
+          fields: [
+            { name: "Contact", value: nom, inline: true },
+            { name: "Email", value: email, inline: true },
+            { name: "Détails", value: desc }
+          ],
+          timestamp: new Date()
+        }]
+      };
+
+      try {
+        await fetch(webhookURL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        alert('C\'est envoyé ! Je check ça et je te redis.');
+        document.getElementById('contactForm').reset();
+      } catch (e) {
+        alert('Petit bug... réessaie plus tard.');
+      }
+    }
+  </script>
+</body>
+</html>
